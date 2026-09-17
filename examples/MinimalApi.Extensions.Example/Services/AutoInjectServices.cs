@@ -13,4 +13,10 @@ namespace MinimalApi.Extensions.Example.Services
 
     [AutoDependencyInjection(ServiceLifetime.Scoped, InterfaceTypes = [typeof(IMultiService1), typeof(IMultiService2)])]
     public class MultiService : IMultiService1 , IMultiService2;
+
+    [AutoDependencyInjection(
+        ServiceLifetime.Scoped, 
+        InterfaceTypes = [typeof(IMultiService1), typeof(IMultiService2)],
+        Key = "multi-keyed")]
+    public class MultiKeydService: IMultiService1, IMultiService2;
 }

@@ -86,6 +86,13 @@ namespace MinimalApi.Extensions.SourceGeneration
                 _ => "Scoped"
             };
 
+            // 如果存在key，key需要加双引号入代码
+            key = key?.Trim();
+            if(!string.IsNullOrWhiteSpace(key))
+            {
+                key = $"\"{key}\"";
+            }
+
             if (interfaceTypeNames != null && interfaceTypeNames.Any())
             {
                 foreach (var interfaceTypeName in interfaceTypeNames)
@@ -95,7 +102,7 @@ namespace MinimalApi.Extensions.SourceGeneration
             }
             else
             {
-                injectCode += $"services.{functionName}<{className}>(\"{key ?? ""}\");\r\n";
+                injectCode += $"services.{functionName}<{className}>({key ?? ""});\r\n";
             }
         }
 
