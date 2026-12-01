@@ -2,6 +2,11 @@ name: Publish Nuget Package
 
 on: workflow_dispatch
 
+# 👇 必须加上这两行，这是获取临时 Key 的“入场券”
+permissions:
+  id-token: write 
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -22,13 +27,21 @@ jobs:
       - name: Make Nuget Packages
         run: dotnet build -c Release
 
+      # 👇 新增这一步：自动向 NuGet 换取临时 API Key
+      - name: NuGet login (获取临时 Key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          # 这里填你的 NuGet 用户名（注意是用户名，不是邮箱）
+          user: CocaineCoder 
+
       - name: Publish To Nuget
         run: >
           dotnet nuget push src/*/bin/Release/*.nupkg
           -k $NUGET_AUTH_TOKEN
           -s https://api.nuget.org/v3/index.json
         env:
-          NUGET_AUTH_TOKEN: ${{ secrets.NUGET_API_KEY }}
+          NUGET_AUTH_TOKEN: ${{ steps.login.outputs.NUGET_API_KEY }}
 
       # - name: Create Release
       #   uses: softprops/action-gh-release@v1
