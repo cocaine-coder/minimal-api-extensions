@@ -9,19 +9,24 @@ jobs:
       - uses: actions/checkout@v2
 
       - name: Setup .Net SDK
-        uses: actions/setup-dotnet@v2
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.x
+          dotnet-version: |
+            10.x
+            11.x
           include-prerelease: true
 
-      #- name: Run Tests
-      #  run: dotnet test minimal-api-extensions.sln --configuration Release --verbosity minimal
+      - name: Run Tests
+        run: dotnet test tests/MinimalApi.Extensions.Security.Tests
 
       - name: Make Nuget Packages
         run: dotnet build -c Release
 
       - name: Publish To Nuget
-        run: dotnet nuget push src/*/bin/Release/*.nupkg -k $NUGET_AUTH_TOKEN -s https://api.nuget.org/v3/index.json
+        run: >
+          dotnet nuget push src/*/bin/Release/*.nupkg
+          -k $NUGET_AUTH_TOKEN
+          -s https://api.nuget.org/v3/index.json
         env:
           NUGET_AUTH_TOKEN: ${{ secrets.NUGET_API_KEY }}
 
