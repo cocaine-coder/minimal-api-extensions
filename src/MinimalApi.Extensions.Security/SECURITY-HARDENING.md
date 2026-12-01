@@ -26,9 +26,8 @@
 
 ### 0.2 与本文档的偏差（实现时调整）
 
-1. **授权策略常量位置**：`JwtBearerExtensions.RefreshTokenPolicy` → `SecurityAuthorizationPolicies.RefreshTokenPolicy`。
+1. **文件合并**：`SecurityJwtBearerStartupValidator`、`SecurityTokenTypeValidator` 合并进 `Extensions.cs` / `SecurityTokenTypes.cs`（未单独建文件）。
    原因：框架自带 `Microsoft.Extensions.DependencyInjection.JwtBearerExtensions`，同名类会让用户代码出现 `CS0104` 二义性错误。
-2. **文件合并**：`SecurityJwtBearerStartupValidator` 与 `SecurityAuthorizationPolicies` 合并进 `Extensions.cs`（未单独建文件）。
 3. **新增公开辅助类** `SecurityTokenTypeValidator`（`IsAccessToken` / `IsRefreshToken`），便于用户在自定义认证管道中复用种类判断。
 4. **`RefreshToken` 失败语义**：由返回 `null` 改为抛 `SecurityTokenRefreshException`，并提供 `TryRefreshToken` 兼容 1.x 语义。
 5. **移除内置刷新授权策略**：`SecurityAuthorizationPolicies.RefreshTokenPolicy` 已删除。
@@ -445,12 +444,6 @@ using Microsoft.Extensions.Logging;
 
 namespace MinimalApi.Extensions.Security;
 
-public static class SecurityAuthorizationPolicies
-{
-    /// <summary>刷新端点授权策略：要求携带 RefreshEndpointRole 角色。</summary>
-    public const string RefreshTokenPolicy = "RefreshToken";
-}
-
 public static class JwtBearerExtensions
 {
     public static IServiceCollection AddJwtBearer(
@@ -550,18 +543,11 @@ public static class JwtBearerExtensions
 
         if (authorizationOptionsAction is not null)
         {
-            services.AddAuthorization(auth =>
-            {
-                authorizationOptionsAction(auth);
-                auth.AddPolicy(SecurityAuthorizationPolicies.RefreshTokenPolicy, policy =>
-                    policy.RequireRole(options.RefreshEndpointRole));
-            });
+            services.AddAuthorization(authorizationOptionsAction);
         }
         else
         {
-            services.AddAuthorization(auth =>
-                auth.AddPolicy(SecurityAuthorizationPolicies.RefreshTokenPolicy, policy =>
-                    policy.RequireRole(options.RefreshEndpointRole)));
+            services.AddAuthorization();
         }
 
         services.ConfigureHttpJsonOptions(o =>
@@ -686,7 +672,7 @@ app.MapPost("/refresh", async (
         };
     }
 })
-.RequireAuthorization(SecurityAuthorizationPolicies.RefreshTokenPolicy);
+// 刷新端点不加 RequireAuthorization：刷新凭据是请求体里的 refresh token 本身
 ```
 
 > 双重保护：即使攻击者自己构造请求体，也必须携带带 `api_refresh_token` 角色的合法 access token 才能调用刷新端点。
@@ -746,7 +732,7 @@ app.MapGet("/me", (ClaimsPrincipal user) => TypedResults.Ok(user.Claims))
 | `ExpiredAccessToken_Rejected` | 401（且仅容忍 `ClockSkewSeconds`） | #4 |
 | `QueryToken_WorksOnlyWhenEnabled` | 开关关闭时 query token 无效 | #11 |
 | `QueryToken_DoesNotOverrideAuthorizationHeader` | 头里有合法 token、query 里放非法 token → 仍 200 | #11 |
-| `RefreshEndpoint_RequiresRefreshTokenPolicy` | 无角色 → 403 | #2 |
+| `RefreshEndpoint_AcceptsRefreshTokenInBody` | 仅凭 refresh token 即可刷新 | #2 |
 
 ### 5.3 回归验证脚本
 
@@ -801,7 +787,7 @@ app.MapGet("/me", (ClaimsPrincipal user) => TypedResults.Ok(user.Claims))
 新增  src/MinimalApi.Extensions.Security/SecurityTokenTypes.cs      # 常量 + 刷新异常 + 校验器 + 吊销扩展点
 修改  src/MinimalApi.Extensions.Security/SecurityJwtBearerOptions.cs
 修改  src/MinimalApi.Extensions.Security/SecurityJwtTokenService.cs
-修改  src/MinimalApi.Extensions.Security/Extensions.cs            # 含 SecurityAuthorizationPolicies + 启动告警
+修改  src/MinimalApi.Extensions.Security/Extensions.cs            # 含令牌种类校验 + 启动告警
 修改  src/MinimalApi.Extensions.Security/Models/JwtTokenResponse.cs
 修改  src/MinimalApi.Extensions.Security/README.md
 修改  examples/MinimalApi.Extensions.Example/appsettings.Development.json # 补 Issuer/Audience/Require*
