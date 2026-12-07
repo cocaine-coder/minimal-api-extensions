@@ -19,13 +19,12 @@ jobs:
           dotnet-version: |
             10.x
             11.x
-          include-prerelease: true
 
       - name: Run Tests
         run: dotnet test tests/MinimalApi.Extensions.Security.Tests
 
       - name: Make Nuget Packages
-        run: dotnet build -c Release
+        run: dotnet pack -c Release -o ./nupkgs
 
       # 👇 新增这一步：自动向 NuGet 换取临时 API Key
       - name: NuGet login (获取临时 Key)
@@ -37,9 +36,10 @@ jobs:
 
       - name: Publish To Nuget
         run: >
-          dotnet nuget push src/*/bin/Release/*.nupkg
+          dotnet nuget push ./nupkgs/*.nupkg
           -k $NUGET_AUTH_TOKEN
           -s https://api.nuget.org/v3/index.json
+          --skip-duplicate
         env:
           NUGET_AUTH_TOKEN: ${{ steps.login.outputs.NUGET_API_KEY }}
 
