@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "CocaineCoder",
+  "classifications": ["Web", "MinimalAPI"],
+  "identity": "MinimalApi.Template",
+  "name": "Minimal API Template",
+  "description": "基于 MinimalApi.Extensions 系列的 ASP.NET Core Minimal API 模板项目",
+  "shortName": "minimalapi",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "MinimalApi.Template",
+  "preferNameDirectory": true
+}

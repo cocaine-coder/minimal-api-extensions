@@ -1,0 +1,30 @@
+@host = http://localhost:5100
+
+### 健康检查
+GET {{host}}/api/v1/health
+
+### 联合结果（ok / bad）
+GET {{host}}/api/v1/health/crs?isBad=false
+
+### 配置绑定（[AutoConfigOption]）
+GET {{host}}/api/v1/health/cfg
+
+### 登录，签发令牌
+# @name login
+POST {{host}}/api/v1/auth/login
+
+### 受保护端点（自动引用上面 login 的 accessToken）
+GET {{host}}/api/v1/auth/profile
+Authorization: Bearer {{login.response.body.data.accessToken}}
+
+### 刷新令牌（自动引用上面 login 的 refreshToken）
+POST {{host}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{login.response.body.data.refreshToken}}"
+}
+
+### 用伪造令牌访问受保护端点（应 401）
+GET {{host}}/api/v1/auth/profile
+Authorization: Bearer not-a-real-token
