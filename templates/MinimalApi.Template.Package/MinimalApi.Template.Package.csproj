@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <!-- 模板包：不编译、不带程序集输出，只把模板内容打进 content/ -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <PackageType>Template</PackageType>
+    <PackageId>MinimalApi.Template</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>CocaineCoder</Authors>
+    <Description>基于 MinimalApi.Extensions 系列的 ASP.NET Core Minimal API 模板（dotnet new minimalapi）</Description>
+    <PackageTags>dotnet-new;templates;minimal-api;aspnetcore</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content
+      Include="../MinimalApi.Template/**"
+      Exclude="../MinimalApi.Template/bin/**;../MinimalApi.Template/obj/**;../MinimalApi.Template/logs/**"
+    >
+      <Pack>true</Pack>
+      <PackagePath>content/MinimalApi.Template/%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
+    </Content>
+  </ItemGroup>
+
+</Project>
