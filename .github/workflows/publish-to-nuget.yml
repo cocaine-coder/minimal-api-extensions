@@ -24,7 +24,11 @@ jobs:
         run: dotnet test tests/MinimalApi.Extensions.Security.Tests
 
       - name: Make Nuget Packages
-        run: dotnet pack -c Release -o ./nupkgs
+        # 先完整构建，再 --no-build 打包并禁并行：
+        # SDK 11 下 dotnet pack 会并行 build+pack，与 GeneratePackageOnBuild=True 竞态导致随机 NU5026（dll 尚未产出就被检查）
+        run: |
+          dotnet build -c Release -m:1
+          dotnet pack -c Release --no-build -o ./nupkgs -m:1
 
       # 👇 新增这一步：自动向 NuGet 换取临时 API Key
       - name: NuGet login (获取临时 Key)
