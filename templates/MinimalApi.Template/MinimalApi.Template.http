@@ -28,3 +28,36 @@ Content-Type: application/json
 ### 用伪造令牌访问受保护端点（应 401）
 GET {{host}}/api/v1/auth/profile
 Authorization: Bearer not-a-real-token
+
+### 混合缓存：重复调用 GeneratedAt 不变即命中
+GET {{host}}/api/v1/cache/demo
+
+### 混合缓存：按标签失效，之后再调 demo 会重新生成
+POST {{host}}/api/v1/cache/invalidate
+
+### 参数校验：通过
+POST {{host}}/api/v1/notes
+Content-Type: application/json
+
+{
+  "title": "hello",
+  "priority": 1
+}
+
+### 参数校验：失败（返回 HttpResults 失败信封，HTTP 200）
+POST {{host}}/api/v1/notes
+Content-Type: application/json
+
+{
+  "title": "h",
+  "priority": 99999
+}
+
+### 后台任务：入队后看日志 "后台作业处理: hi"
+POST {{host}}/api/v1/jobs/ping?message=hi
+
+### 存活探针（不查依赖）
+GET {{host}}/api/v1/health/live
+
+### 就绪探针（查数据库，DB 不可达时 503）
+GET {{host}}/api/v1/health/ready
