@@ -27,9 +27,14 @@ public static class Extensions
         return services;
     }
 
-    public static WebApplication MapScalar(this WebApplication webApplication)
+    public static WebApplication MapScalar(this WebApplication webApplication, Action<ScalarOptions>? configureOptions = null)
     {
-        webApplication.MapScalarApiReference();
+        configureOptions ??= static options =>
+        {
+            options.PersistentAuthentication = true;
+        };
+
+        webApplication.MapScalarApiReference(configureOptions);
         webApplication.MapOpenApi();
 
         return webApplication;
