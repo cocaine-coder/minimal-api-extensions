@@ -10,6 +10,21 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    services:
+      # Cache.Npgsql 集成测试用的临时 PostgreSQL，job 结束即销毁
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v2
 
@@ -21,7 +36,11 @@ jobs:
             11.x
 
       - name: Run Tests
-        run: dotnet test tests/MinimalApi.Extensions.Security.Tests
+        env:
+          NPGSQL_CACHE_ITEST_CS: "Host=localhost;Port=5432;Database=ci;Username=ci;Password=ci"
+        run: |
+          dotnet test tests/MinimalApi.Extensions.Security.Tests
+          dotnet test tests/MinimalApi.Extensions.Cache.Npgsql.Tests
 
       - name: Make Nuget Packages
         # 先完整构建，再 --no-build 打包并禁并行：
