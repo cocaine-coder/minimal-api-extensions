@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Caching.Hybrid;
+using MinimalApi.Extensions.Cache.Npgsql;
 
 namespace MinimalApi.Template.Infrastructure;
 
@@ -6,7 +7,7 @@ public static class HybridCacheExtensions
 {
     public static IServiceCollection AddHybridCacheFromConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
-        // 混合缓存：L1 内存 + 可选 L2 分布式，Cache:Provider = memory | redis | garnet
+        // 混合缓存：L1 内存 + 可选 L2 分布式，Cache:Provider = memory | redis | garnet | pgsql
         // redis 与 garnet 同为 RESP 协议，共用 StackExchange.Redis 客户端，仅连接串不同
         services
             .AddHybridCache(options =>
@@ -31,6 +32,12 @@ public static class HybridCacheExtensions
                 options.Configuration = configuration["Cache:ConnectionString"] ?? "localhost:6379";
                 options.InstanceName = configuration["Cache:InstanceName"] ?? "minimalapi_";
             });
+        }
+        else if (cacheProvider.Equals("pgsql", StringComparison.OrdinalIgnoreCase))
+        {
+            // 用 PostgreSQL 当 Redis 用（IDistributedCache 实现，仅异步 API）；
+            // 表结构自动创建，过期行由内置后台服务清理
+            services.AddNpgsqlCache(configuration["Cache:ConnectionString"] ?? "Host=localhost;Database=postgres;Username=postgres");
         }
         return services;
     }

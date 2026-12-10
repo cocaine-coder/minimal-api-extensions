@@ -11,5 +11,18 @@
     "type": "project"
   },
   "sourceName": "MinimalApi.Template",
-  "preferNameDirectory": true
+  "preferNameDirectory": true,
+  "symbols": {
+    "framework": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "net10.0",
+      "replaces": "net10.0",
+      "choices": [
+        { "choice": "net10.0", "description": "目标框架 .NET 10（扩展包与 Microsoft.Extensions.* 走 10.x 线）" },
+        { "choice": "net11.0", "description": "目标框架 .NET 11（扩展包与 Microsoft.Extensions.* 走 11.x 线）" }
+      ],
+      "description": "选择目标框架，决定 Microsoft.Extensions.* 依赖包的版本线"
+    }
+  }
 }
