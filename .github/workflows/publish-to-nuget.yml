@@ -37,10 +37,10 @@ jobs:
 
       - name: Run Tests
         env:
-          NPGSQL_CACHE_ITEST_CS: "Host=localhost;Port=5432;Database=ci;Username=ci;Password=ci"
+          MINIMALAPI_NPGSQL_ITEST_CS: "Host=localhost;Port=5432;Database=ci;Username=ci;Password=ci"
         run: |
           dotnet test tests/MinimalApi.Extensions.Security.Tests
-          dotnet test tests/MinimalApi.Extensions.Cache.Npgsql.Tests
+          dotnet test tests/MinimalApi.Extensions.Npgsql.Tests
 
       - name: Make Nuget Packages
         # 先完整构建，再 --no-build 打包并禁并行：

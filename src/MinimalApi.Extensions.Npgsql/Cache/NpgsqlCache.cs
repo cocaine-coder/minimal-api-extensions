@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using NpgsqlTypes;
 
-namespace MinimalApi.Extensions.Cache.Npgsql;
+namespace MinimalApi.Extensions.Npgsql.Cache;
 
 /// <summary>
 /// An <see cref="IDistributedCache"/> backed by a PostgreSQL table, accessed through raw Npgsql.

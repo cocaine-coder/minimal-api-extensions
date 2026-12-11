@@ -4,7 +4,9 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Xunit;
 
-namespace MinimalApi.Extensions.Cache.Npgsql.Tests;
+namespace MinimalApi.Extensions.Npgsql.Tests;
+
+using MinimalApi.Extensions.Npgsql.Cache;
 
 public class NpgsqlCacheTests
 {

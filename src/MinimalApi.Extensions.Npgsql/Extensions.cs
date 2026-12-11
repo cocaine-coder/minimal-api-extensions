@@ -2,9 +2,14 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using MinimalApi.Extensions.Npgsql.Cache;
+using MinimalApi.Extensions.Npgsql.MessageQueue;
 
-namespace MinimalApi.Extensions.Cache.Npgsql;
+namespace MinimalApi.Extensions.Npgsql;
 
+/// <summary>
+/// DI entry points for the PostgreSQL building blocks: distributed cache and message queue / event bus.
+/// </summary>
 public static class Extensions
 {
     /// <summary>
@@ -47,6 +52,38 @@ public static class Extensions
 
         // TryAddEnumerable: repeated AddNpgsqlCache calls must not stack duplicate cleanup loops.
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, NpgsqlCacheCleanupService>());
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the PostgreSQL-backed <see cref="IWorkQueue"/> (competing consumers) and
+    /// <see cref="IEventBus"/> (durable pub/sub), plus the background retention cleanup.
+    /// Options go through the standard <c>IOptions&lt;T&gt;</c> pipeline; invalid options throw
+    /// at host startup when the services are first constructed.
+    /// </summary>
+    public static IServiceCollection AddNpgsqlMessageQueue(
+        this IServiceCollection services,
+        string connectionString,
+        Action<NpgsqlMessageQueueOptions>? configureOptions = null)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(connectionString);
+
+        services.AddOptions();
+        services.Configure<NpgsqlMessageQueueOptions>(options =>
+        {
+            options.ConnectionString = connectionString;
+            configureOptions?.Invoke(options);
+        });
+
+        services.TryAddSingleton<NpgsqlWorkQueue>();
+        services.TryAddSingleton<NpgsqlEventBus>();
+        services.TryAddSingleton<IWorkQueue>(sp => sp.GetRequiredService<NpgsqlWorkQueue>());
+        services.TryAddSingleton<IEventBus>(sp => sp.GetRequiredService<NpgsqlEventBus>());
+
+        // TryAddEnumerable: repeated registration must not stack duplicate cleanup loops.
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, NpgsqlMessageQueueCleanupService>());
 
         return services;
     }

@@ -9,7 +9,7 @@
   <ItemGroup>
     <PackageReference Include="MinimalApi.Extensions.Attributes" Version="1.0.4" />
 
-    <PackageReference Include="MinimalApi.Extensions.Cache.Npgsql" Version="1.0.4" />
+    <PackageReference Include="MinimalApi.Extensions.Npgsql" Version="1.0.4" />
 
     <PackageReference Include="MinimalApi.Extensions.EFCore.Npgsql" Version="1.0.4" />
     <PackageReference Include="MinimalApi.Extensions.HttpResults" Version="1.0.4" />

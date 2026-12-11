@@ -5,11 +5,13 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using Xunit;
 
-namespace MinimalApi.Extensions.Cache.Npgsql.Tests;
+namespace MinimalApi.Extensions.Npgsql.Tests;
+
+using MinimalApi.Extensions.Npgsql.Cache;
 
 /// <summary>
 /// End-to-end tests against a real PostgreSQL instance.
-/// Connection string comes from NPGSQL_CACHE_ITEST_CS, defaulting to the local dev server.
+/// Connection string comes from MINIMALAPI_NPGSQL_ITEST_CS, defaulting to the local dev server.
 /// Each test uses a fresh table under the "cache_itest" schema, dropped afterwards.
 /// </summary>
 public sealed class NpgsqlCacheIntegrationTests : IAsyncLifetime
@@ -17,7 +19,7 @@ public sealed class NpgsqlCacheIntegrationTests : IAsyncLifetime
     private const string Schema = "cache_itest";
 
     private static readonly string ConnectionString =
-        Environment.GetEnvironmentVariable("NPGSQL_CACHE_ITEST_CS")
+        Environment.GetEnvironmentVariable("MINIMALAPI_NPGSQL_ITEST_CS")
         ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres";
 
     private readonly string _tableName = "itest_" + Guid.NewGuid().ToString("N")[..12];
@@ -47,7 +49,7 @@ public sealed class NpgsqlCacheIntegrationTests : IAsyncLifetime
     }
 
     // Cached probe: integration tests skip (not fail) when no PostgreSQL is reachable,
-    // so local runs without a database stay green. CI provides NPGSQL_CACHE_ITEST_CS.
+    // so local runs without a database stay green. CI provides MINIMALAPI_NPGSQL_ITEST_CS.
     private static readonly Lazy<Task<bool>> DatabaseAvailable = new(ProbeDatabaseAsync, LazyThreadSafetyMode.ExecutionAndPublication);
 
     private static async Task<bool> ProbeDatabaseAsync()
@@ -68,7 +70,7 @@ public sealed class NpgsqlCacheIntegrationTests : IAsyncLifetime
     private static async Task SkipIfNoDatabaseAsync()
     {
         if (!await DatabaseAvailable.Value)
-            Assert.Skip("PostgreSQL not reachable; set NPGSQL_CACHE_ITEST_CS to run integration tests.");
+            Assert.Skip("PostgreSQL not reachable; set MINIMALAPI_NPGSQL_ITEST_CS to run integration tests.");
     }
 
     private Task Delay(double seconds) =>

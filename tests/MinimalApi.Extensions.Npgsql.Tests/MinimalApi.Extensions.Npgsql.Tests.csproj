@@ -9,6 +9,13 @@
 		<TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
 	</PropertyGroup>
 
+	<!-- 串行执行：Cache 与 MessageQueue 两个集成集合并行跑时，xunit v3 宿主退出阶段
+	     偶发 "[FATAL] Foreground threads were left running"（测试全过但退出码 1，会误杀 CI）。
+	     串行后稳定复现为零；断言在两种模式下均通过，属宿主收尾竞态而非库缺陷。 -->
+	<ItemGroup>
+		<None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<PackageReference Include="xunit.v3" Version="4.0.3" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
@@ -17,7 +24,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\src\MinimalApi.Extensions.Cache.Npgsql\MinimalApi.Extensions.Cache.Npgsql.csproj" />
+		<ProjectReference Include="..\..\src\MinimalApi.Extensions.Npgsql\MinimalApi.Extensions.Npgsql.csproj" />
 	</ItemGroup>
 
 </Project>

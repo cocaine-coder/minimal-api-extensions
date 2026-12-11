@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MinimalApi.Extensions.EFCore\MinimalApi.Extensions.EFCore.csproj" />
+    <ProjectReference Include="..\MinimalApi.Extensions.EFCore\MinimalApi.Extensions.Npgsql.csproj" />
   </ItemGroup>
 
 </Project>

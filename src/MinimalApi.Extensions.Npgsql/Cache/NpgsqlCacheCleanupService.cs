@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace MinimalApi.Extensions.Cache.Npgsql;
+namespace MinimalApi.Extensions.Npgsql.Cache;
 
 /// <summary>
 /// Periodically deletes expired cache rows so the table does not grow without bound.

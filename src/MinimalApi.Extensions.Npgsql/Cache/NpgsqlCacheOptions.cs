@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace MinimalApi.Extensions.Cache.Npgsql;
+namespace MinimalApi.Extensions.Npgsql.Cache;
 
 /// <summary>
 /// Options for <see cref="NpgsqlCache"/>, the PostgreSQL-backed <c>IDistributedCache</c>.

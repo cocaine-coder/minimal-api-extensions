@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Caching.Distributed;
 using Xunit;
 
-namespace MinimalApi.Extensions.Cache.Npgsql.Tests;
+namespace MinimalApi.Extensions.Npgsql.Tests;
+
+using MinimalApi.Extensions.Npgsql.Cache;
 
 public class NpgsqlCacheOptionsTests
 {

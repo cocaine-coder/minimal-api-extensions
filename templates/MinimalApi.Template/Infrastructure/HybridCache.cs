@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Caching.Hybrid;
-using MinimalApi.Extensions.Cache.Npgsql;
+using MinimalApi.Extensions.Npgsql.Cache;
 
 namespace MinimalApi.Template.Infrastructure;
 
