@@ -7,13 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MinimalApi.Extensions.Attributes" Version="1.0.4" />
-
-    <PackageReference Include="MinimalApi.Extensions.EFCore.Npgsql" Version="1.0.4" />
-    <PackageReference Include="MinimalApi.Extensions.HttpResults" Version="1.0.4" />
-    <PackageReference Include="MinimalApi.Extensions.Scalar" Version="1.0.4" />
-    <PackageReference Include="MinimalApi.Extensions.Security" Version="1.0.4" />
-    <PackageReference Include="MinimalApi.Extensions.SourceGeneration" Version="1.0.4" PrivateAssets="all" />
+    <PackageReference Include="MinimalApi.Extensions.Attributes" Version="1.0.5" />
+    <PackageReference Include="MinimalApi.Extensions.EFCore.Npgsql" Version="1.0.5" />
+    <PackageReference Include="MinimalApi.Extensions.Npgsql" Version="1.0.5" />
+    <PackageReference Include="MinimalApi.Extensions.HttpResults" Version="1.0.5" />
+    <PackageReference Include="MinimalApi.Extensions.Scalar" Version="1.0.5" />
+    <PackageReference Include="MinimalApi.Extensions.Security" Version="1.0.5" />
+    <PackageReference Include="MinimalApi.Extensions.SourceGeneration" Version="1.0.5" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="10.11.1" Condition="'$(TargetFramework)' != 'net11.0'" />
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="11.1.0" Condition="'$(TargetFramework)' == 'net11.0'" />
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.15" Condition="'$(TargetFramework)' != 'net11.0'" />
