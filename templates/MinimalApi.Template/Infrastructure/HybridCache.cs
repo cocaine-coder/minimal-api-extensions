@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Caching.Hybrid;
-using MinimalApi.Extensions.Npgsql.Cache;
+// using MinimalApi.Extensions.Npgsql.Cache;
 
 namespace MinimalApi.Template.Infrastructure;
 
@@ -37,7 +37,7 @@ public static class HybridCacheExtensions
         {
             // 用 PostgreSQL 当 Redis 用（IDistributedCache 实现，仅异步 API）；
             // 表结构自动创建，过期行由内置后台服务清理
-            services.AddNpgsqlCache(configuration["Cache:ConnectionString"] ?? "Host=localhost;Database=postgres;Username=postgres");
+            // services.AddNpgsqlCache(configuration["Cache:ConnectionString"] ?? "Host=localhost;Database=postgres;Username=postgres");
         }
         return services;
     }
