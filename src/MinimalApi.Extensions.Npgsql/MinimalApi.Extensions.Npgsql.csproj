@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>PostgreSQL building blocks for MinimalApi: IDistributedCache (Redis replacement), competing-consumer work queue and durable pub/sub event bus, via raw Npgsql.</Description>
+    <Description>PostgreSQL building blocks for MinimalApi: IDistributedCache (Redis replacement), competing-consumer work queue, durable pub/sub event bus and a PostGIS reader for MVT / GeoBuf / GeoJSON, via raw Npgsql.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 

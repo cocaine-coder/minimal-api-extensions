@@ -1,12 +1,13 @@
 ## MinimalApi.Extensions.Npgsql
 
-用 **PostgreSQL 替代 Redis / 消息中间件**的一组基础设施，纯 Npgsql 实现（无 EF Core 依赖），同一连接串搞定三件事：
+用 **PostgreSQL 替代 Redis / 消息中间件**的一组基础设施，纯 Npgsql 实现（无 EF Core 依赖），同一连接串搞定四件事：
 
 | 能力 | 入口 | 对标 |
 | - | - | - |
 | 分布式缓存 | `AddNpgsqlCache(...)` → `IDistributedCache` | Redis（`AddStackExchangeRedis` 平替） |
 | 任务队列（竞争消费） | `AddNpgsqlMessageQueue(...)` → `IWorkQueue` | SQS / RabbitMQ work queue |
 | 事件总线（持久 pub/sub） | 同上 → `IEventBus` | Kafka topic（简化版） |
+| PostGIS 地理查询 | `AddPostgisServices()` → `IPostgisGeoQuery` | MVT / GeoBuf / GeoJSON 直出（替 tileserver） |
 
 > 全部仅异步 API、标准 `IOptions<T>` 管道、启动即校验、自动建表。目标框架 `net10.0` / `net11.0`。
 
@@ -116,6 +117,52 @@ builder.Services.AddNpgsqlMessageQueue(connectionString, options =>
 | 取消 | — | `SubscribeAsync` 在 token 取消时**优雅返回** |
 
 表结构：`mq.message`（status: 0 ready / 1 in-flight / 3 dead）、`mq.event`（append-only）、`mq.subscription`（每订阅者游标）。NOTIFY 只当叫醒铃，**表才是事实源**——通知丢了靠轮询兜底，语义不变。
+
+---
+
+### 三、PostGIS 地理查询（`MinimalApi.Extensions.Npgsql.Geo`）
+
+一张表直接出前端能吃的三种格式，全部在 SQL 侧完成（不用客户端库、不用预切瓦片）：
+
+```csharp
+builder.Services.AddPostgisServices();
+var cs = builder.Configuration.GetConnectionString("db")!;
+```
+
+```csharp
+app.MapGet("/tiles/{z:int}/{x:int}/{y:int}", async (int z, int x, int y, IPostgisGeoQuery geo, HttpContext ctx) =>
+{
+    var buf = await geo.GetMvtBufferAsync(cs, "poi", "geom", z, x, y,
+        columns: ["id", "name"],
+        filters: [new GeoFilter("status", GeoFilterOp.Eq, 1)],
+        cancellationToken: ctx.RequestAborted);
+    return Results.Bytes(buf, "application/x-protobuf");
+});
+
+var geo = app.Services.GetRequiredService<IPostgisGeoQuery>();
+var json = await geo.GetGeoJsonAsync(cs, "poi", "geom", idColumn: "code",
+    columns: ["name"], bbox: [116.1, 39.8, 116.5, 40.1], limit: 2000);
+var geobuf = await geo.GetGeoBufferAsync(cs, "aoi", "geom",
+    columns: ["id"], bbox: [116.1, 39.8, 116.5, 40.1]);   // application/vnd.google.protobuf
+```
+
+**注入防线**：`filters` 是结构化条件而不是 SQL 片段——运算符来自 `GeoFilterOp` 枚举，schema/表/列必须匹配 `^[A-Za-z_][A-Za-z0-9_]*$`（不匹配直接 `ArgumentException`），值一律 `@p0/@p1…` 参数化，MVT 图层名也走参数。连接串留在每个方法的入参上（多库场景），与上面两块的 `IOptions` 风格不同是刻意的。
+
+| 想要 | 写法 |
+| - | - |
+| `name LIKE 'scc%'` | `new GeoFilter("name", GeoFilterOp.Like, "scc%")`（通配符写在值里） |
+| `level IN (1,2,3)` | `new GeoFilter("level", GeoFilterOp.In, new[] { 1, 2, 3 })` |
+| `deleted_at IS NULL` | `new GeoFilter("deleted_at", GeoFilterOp.IsNull)`；`Eq`/`Ne` 传 `null` 等价 |
+| 多个条件 | 只会 AND；跨列 OR 不支持，同列多值用 `In` |
+
+**行为要点**：
+
+- 输出坐标系：GeoBuf/GeoJSON 固定 4326，MVT 固定 3857，数据本身什么 SRID 都行。
+- `bbox` 是 `[minX, minY, maxX, maxY]` 的**经纬度（4326）**，内部先 `ST_Transform` 到数据坐标系再比较，所以几何列上的 GiST 索引照常生效；不传 bbox 时不会多跑那次 `ST_SRID` 子查询。
+- `centroid: true` 把面转质心点输出，但相交判断仍走原始列（否则每个瓦片请求退化成全表扫）。代价：质心落在窗口内、几何本身却不碰窗口的凹形要素会被跳过。
+- 空表/空切片返回 `byte[0]` 和 `{"type":"FeatureCollection","features":[]}`，不再抛类型转换异常。
+- `limit` 只限要素数（`> 0`），MVT 不需要（外包框天然限流）；不传 `columns` 时 GeoJSON 的 `properties` 为 `null`（合法 GeoJSON）。
+- **不挡越权**：白名单只保证拼不出注入。`table`/`columns` 若来自 HTTP 查询串，调用方仍能指定库里任意表——路由层自己做「前端名 → 表/列」映射。
 
 ---
 
